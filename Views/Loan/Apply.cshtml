@@ -1,0 +1,76 @@
+@model PremierBank.ViewModels.Loan.LoanApplicationViewModel
+@{
+    ViewData["Title"] = "Apply for Loan";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <div class="page-subtitle"><a asp-controller="Loan" asp-action="Index" class="text-gold">Loans</a> / Apply</div>
+    <h1 class="page-title">Loan Application</h1>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="luxury-card">
+            <form asp-action="Apply" asp-controller="Loan" method="post" class="luxury-form">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="luxury-alert error mb-3" style="display:@(ViewData.ModelState.ErrorCount > 0 ? "block" : "none")"></div>
+
+                <div class="form-group">
+                    <label asp-for="Amount">Loan Amount (AZN)</label>
+                    <input asp-for="Amount" class="form-control" type="number" step="100" min="100" max="500000" placeholder="e.g. 10000" />
+                    <span asp-validation-for="Amount" class="text-danger" style="font-size:0.72rem;"></span>
+                    <small style="color:var(--text-tertiary);font-size:0.65rem;display:block;margin-top:0.3rem;">Minimum 100 AZN · Maximum 500,000 AZN</small>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="TermMonths">Repayment Term</label>
+                    <select asp-for="TermMonths" class="form-select">
+                        <option value="6">6 months</option>
+                        <option value="12" selected>12 months (1 year)</option>
+                        <option value="24">24 months (2 years)</option>
+                        <option value="36">36 months (3 years)</option>
+                        <option value="60">60 months (5 years)</option>
+                        <option value="120">120 months (10 years)</option>
+                    </select>
+                    <span asp-validation-for="TermMonths" class="text-danger" style="font-size:0.72rem;"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Purpose">Purpose of Loan</label>
+                    <textarea asp-for="Purpose" class="form-control" rows="4"
+                              placeholder="Briefly describe how you intend to use the loan funds..."
+                              maxlength="1000" style="resize:vertical;"></textarea>
+                    <span asp-validation-for="Purpose" class="text-danger" style="font-size:0.72rem;"></span>
+                </div>
+
+                <div class="luxury-card mt-2 mb-4" style="background:var(--midnight-5);border-color:rgba(201,168,76,0.15);">
+                    <div style="font-size:0.62rem;text-transform:uppercase;letter-spacing:0.2em;color:var(--gold);margin-bottom:0.5rem;">Standard Rate</div>
+                    <div style="font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:var(--offwhite);">12.00% <span style="font-size:1rem;color:var(--text-tertiary);">APR</span></div>
+                    <div style="font-size:0.68rem;color:var(--text-tertiary);margin-top:0.3rem;">Rate subject to credit assessment. Your relationship manager will confirm terms.</div>
+                </div>
+
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn-gold">Submit Application</button>
+                    <a asp-controller="Loan" asp-action="Index" class="btn-ghost">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="luxury-card" style="background:var(--midnight-4);">
+            <div class="card-label mb-3">Before You Apply</div>
+            <ul style="list-style:none;padding:0;margin:0;font-size:0.78rem;color:var(--text-secondary);display:flex;flex-direction:column;gap:0.8rem;">
+                <li><i class="bi bi-info-circle text-gold me-2"></i>You may only have one active loan application at a time.</li>
+                <li><i class="bi bi-info-circle text-gold me-2"></i>Applications are reviewed within 2–3 business days.</li>
+                <li><i class="bi bi-info-circle text-gold me-2"></i>Approved funds are credited to your primary AZN account.</li>
+                <li><i class="bi bi-info-circle text-gold me-2"></i>All applications are subject to credit and identity verification.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

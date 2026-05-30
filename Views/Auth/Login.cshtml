@@ -1,0 +1,60 @@
+@model PremierBank.ViewModels.Auth.LoginViewModel
+@{
+    ViewData["Title"] = "Sign In";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<div class="auth-wrapper">
+    <div class="auth-panel">
+        <div class="auth-brand">
+            <div class="brand">Premier Bank</div>
+            <div class="tagline">Private & Confidential Banking</div>
+        </div>
+
+        <h2 class="auth-title">Welcome back</h2>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="luxury-alert success mb-3">@TempData["Success"]</div>
+        }
+
+        <form asp-action="Login" asp-controller="Auth" method="post" class="luxury-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+            <div asp-validation-summary="ModelOnly" class="luxury-alert error" style="display:@(ViewData.ModelState.ErrorCount > 0 ? "block" : "none")"></div>
+
+            <div class="form-group">
+                <label asp-for="Username">Username</label>
+                <input asp-for="Username" class="form-control" placeholder="your.username" autocomplete="username" />
+                <span asp-validation-for="Username" class="text-danger" style="font-size:0.72rem;"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Password">Password</label>
+                <input asp-for="Password" class="form-control" type="password" placeholder="••••••••" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="text-danger" style="font-size:0.72rem;"></span>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.72rem;color:var(--text-tertiary);cursor:pointer;">
+                    <input asp-for="RememberMe" type="checkbox" style="accent-color:var(--gold);" />
+                    Remember me for 14 days
+                </label>
+            </div>
+
+            <button type="submit" class="btn-gold w-100">Sign In</button>
+        </form>
+
+        <hr class="gold-rule" />
+
+        <p style="text-align:center;font-size:0.75rem;color:var(--text-tertiary);">
+            New client?
+            <a asp-controller="Auth" asp-action="Register" class="text-gold">Open an account</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

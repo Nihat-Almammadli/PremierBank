@@ -1,0 +1,79 @@
+@model PremierBank.ViewModels.Admin.AdminLoansViewModel
+@{
+    ViewData["Title"] = "Loan Applications";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <div class="page-subtitle"><a asp-controller="Admin" asp-action="Index" class="text-gold">Admin</a> / Loans</div>
+    <h1 class="page-title">Loan Applications</h1>
+</div>
+
+<!-- Pending Loans -->
+<div class="luxury-card mb-4">
+    <div class="card-label mb-3">Pending Review <span style="background:rgba(201,168,76,0.15);color:var(--gold);padding:0.1rem 0.5rem;font-size:0.62rem;margin-left:0.5rem;">@Model.PendingLoans.Count</span></div>
+
+    @if (!Model.PendingLoans.Any())
+    {
+        <div style="text-align:center;padding:2rem 0;color:var(--text-tertiary);font-size:0.82rem;">No pending applications.</div>
+    }
+    else
+    {
+        @foreach (var loan in Model.PendingLoans)
+        {
+            <div class="loan-card mb-3">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div style="font-size:0.7rem;color:var(--gold);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:0.3rem;">@loan.User?.Username</div>
+                        <div style="font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:var(--offwhite);">@loan.Amount.ToString("N2") <span style="font-size:1rem;color:var(--text-tertiary);">AZN</span></div>
+                        <div style="font-size:0.68rem;color:var(--text-tertiary);margin-top:0.2rem;">@loan.TermMonths months · @loan.InterestRate% APR · Applied @loan.RequestDate.ToString("dd MMM yyyy")</div>
+                    </div>
+                    <span style="background:rgba(201,168,76,0.1);color:var(--gold);border:1px solid var(--gold-border);padding:0.25rem 0.75rem;font-size:0.62rem;text-transform:uppercase;letter-spacing:0.15em;">Pending</span>
+                </div>
+                @if (!string.IsNullOrEmpty(loan.Purpose))
+                {
+                    <div style="font-size:0.78rem;color:var(--text-secondary);padding:0.8rem;background:var(--midnight-5);border-left:2px solid var(--gold-border);margin-bottom:1rem;">@loan.Purpose</div>
+                }
+                <form asp-controller="Admin" asp-action="ReviewLoan" method="post" class="luxury-form d-flex gap-3 align-items-end">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="LoanId" value="@loan.LoanId" />
+                    <div style="flex:1;">
+                        <label style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.2em;color:var(--text-tertiary);display:block;margin-bottom:0.4rem;">Admin Note (Optional)</label>
+                        <input type="text" name="AdminNote" class="form-control" placeholder="Note for applicant..." />
+                    </div>
+                    <button type="submit" name="Action" value="Approve" class="btn-gold" style="white-space:nowrap;">Approve</button>
+                    <button type="submit" name="Action" value="Reject" class="btn-danger-ghost" style="white-space:nowrap;"
+                            onclick="return confirm('Reject this loan application?')">Reject</button>
+                </form>
+            </div>
+        }
+    }
+</div>
+
+<!-- Reviewed Loans -->
+@if (Model.ReviewedLoans.Any())
+{
+    <div class="luxury-card">
+        <div class="card-label mb-3">Recently Reviewed</div>
+        @foreach (var loan in Model.ReviewedLoans)
+        {
+            var approved = loan.Status == "Approved";
+            var statusColor = approved ? "#4abf78" : "#dc5050";
+            var statusBg = approved ? "rgba(74,191,120,0.1)" : "rgba(220,80,80,0.1)";
+            var statusBorder = approved ? "rgba(74,191,120,0.3)" : "rgba(220,80,80,0.3)";
+            <div class="loan-card" style="opacity:0.75;margin-bottom:0.8rem;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span style="color:var(--gold);font-size:0.7rem;">@loan.User?.Username</span>
+                        <span style="color:var(--text-tertiary);font-size:0.7rem;margin-left:0.8rem;">@loan.Amount.ToString("N2") AZN · @loan.TermMonths months</span>
+                        @if (!string.IsNullOrEmpty(loan.AdminNote))
+                        {
+                            <div style="font-size:0.7rem;color:var(--text-tertiary);margin-top:0.2rem;">@loan.AdminNote</div>
+                        }
+                    </div>
+                    <span style="background:@statusBg;color:@statusColor;border:1px solid @statusBorder;padding:0.2rem 0.6rem;font-size:0.6rem;text-transform:uppercase;letter-spacing:0.12em;flex-shrink:0;">@loan.Status</span>
+                </div>
+            </div>
+        }
+    </div>
+}

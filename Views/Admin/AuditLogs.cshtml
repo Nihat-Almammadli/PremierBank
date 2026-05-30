@@ -1,0 +1,81 @@
+@model List<PremierBank.Models.AuditLog>
+@{
+    ViewData["Title"] = "Audit Logs";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int currentPage = (int)(ViewBag.Page ?? 1);
+    int totalPages  = (int)(ViewBag.TotalPages ?? 1);
+}
+
+<div class="page-header">
+    <div class="page-subtitle"><a asp-controller="Admin" asp-action="Index" class="text-gold">Admin</a> / Audit Logs</div>
+    <h1 class="page-title">Audit Trail</h1>
+</div>
+
+<div class="luxury-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="card-label">All System Events</div>
+        <div style="font-size:0.68rem;color:var(--text-tertiary);">Page @currentPage of @totalPages</div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div style="text-align:center;padding:3rem 0;color:var(--text-tertiary);">
+            <i class="bi bi-clipboard2" style="font-size:2rem;display:block;margin-bottom:0.8rem;"></i>
+            <div style="font-size:0.82rem;">No audit entries yet.</div>
+        </div>
+    }
+    else
+    {
+        <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.78rem;">
+                <thead>
+                    <tr style="border-bottom:1px solid var(--gold-border);">
+                        <th style="padding:0.6rem 0.8rem;text-align:left;color:var(--text-tertiary);font-weight:400;text-transform:uppercase;letter-spacing:0.15em;font-size:0.6rem;">User</th>
+                        <th style="padding:0.6rem 0.8rem;text-align:left;color:var(--text-tertiary);font-weight:400;text-transform:uppercase;letter-spacing:0.15em;font-size:0.6rem;">Action</th>
+                        <th style="padding:0.6rem 0.8rem;text-align:left;color:var(--text-tertiary);font-weight:400;text-transform:uppercase;letter-spacing:0.15em;font-size:0.6rem;">IP Address</th>
+                        <th style="padding:0.6rem 0.8rem;text-align:right;color:var(--text-tertiary);font-weight:400;text-transform:uppercase;letter-spacing:0.15em;font-size:0.6rem;">Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in Model)
+                    {
+                        <tr style="border-bottom:1px solid rgba(201,168,76,0.07);transition:background 0.15s;" onmouseover="this.style.background='var(--gold-muted)'" onmouseout="this.style.background=''">
+                            <td style="padding:0.75rem 0.8rem;color:var(--gold-light);font-size:0.78rem;">@log.User?.Username</td>
+                            <td style="padding:0.75rem 0.8rem;color:var(--text-secondary);">@log.ActionTaken</td>
+                            <td style="padding:0.75rem 0.8rem;color:var(--text-tertiary);font-size:0.68rem;font-family:monospace;">@(log.IPAddress ?? "&#8212;")</td>
+                            <td style="padding:0.75rem 0.8rem;color:var(--text-tertiary);font-size:0.68rem;text-align:right;white-space:nowrap;">
+                                @(
+                                    DateTime.SpecifyKind(log.Timestamp, DateTimeKind.Utc)
+                                        .ToLocalTime()
+                                        .ToString("dd MMM yyyy, HH:mm:ss", System.Globalization.CultureInfo.CurrentCulture)
+                                )
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="luxury-pagination mt-3">
+            @if (currentPage > 1)
+            {
+                <a asp-action="AuditLogs" asp-route-page="@(currentPage - 1)"><i class="bi bi-chevron-left"></i></a>
+            }
+            @for (int i = Math.Max(1, currentPage - 2); i <= Math.Min(totalPages, currentPage + 2); i++)
+            {
+                if (i == currentPage)
+                {
+                    <span class="current">@i</span>
+                }
+                else
+                {
+                    <a asp-action="AuditLogs" asp-route-page="@i">@i</a>
+                }
+            }
+            @if (currentPage < totalPages)
+            {
+                <a asp-action="AuditLogs" asp-route-page="@(currentPage + 1)"><i class="bi bi-chevron-right"></i></a>
+            }
+        </div>
+    }
+</div>

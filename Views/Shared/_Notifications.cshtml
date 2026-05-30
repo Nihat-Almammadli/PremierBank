@@ -1,0 +1,18 @@
+@if (TempData["Success"] != null)
+{
+    <div class="luxury-alert success">
+        <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="luxury-alert error">
+        <i class="bi bi-exclamation-triangle me-2"></i>@TempData["Error"]
+    </div>
+}
+@if (TempData["Info"] != null)
+{
+    <div class="luxury-alert info">
+        <i class="bi bi-info-circle me-2"></i>@TempData["Info"]
+    </div>
+}

@@ -1,0 +1,78 @@
+@model List<PremierBank.Models.SupportTicket>
+@{
+    ViewData["Title"] = "Support Tickets";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <div class="page-subtitle"><a asp-controller="Admin" asp-action="Index" class="text-gold">Admin</a> / Tickets</div>
+    <h1 class="page-title">Support Tickets</h1>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="luxury-card" style="text-align:center;padding:4rem;">
+        <i class="bi bi-chat-square-text" style="font-size:2.5rem;color:var(--gold-border);display:block;margin-bottom:1rem;"></i>
+        <div style="color:var(--text-secondary);font-size:0.85rem;">No support tickets submitted yet.</div>
+    </div>
+}
+else
+{
+    @foreach (var ticket in Model)
+    {
+        var statusColor = ticket.Status == "Closed" ? "var(--text-tertiary)" : ticket.Status == "InProgress" ? "var(--gold)" : "#4abf78";
+        var statusBg = ticket.Status == "Closed" ? "rgba(240,237,232,0.05)" : ticket.Status == "InProgress" ? "rgba(201,168,76,0.1)" : "rgba(74,191,120,0.1)";
+        <div class="luxury-card mb-3">
+            <!-- Ticket Header -->
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <div style="font-size:0.7rem;color:var(--gold);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:0.3rem;">@ticket.User?.Username</div>
+                    <div style="font-size:0.95rem;color:var(--offwhite);">@ticket.Subject</div>
+                    <div style="font-size:0.68rem;color:var(--text-tertiary);margin-top:0.2rem;">Submitted @ticket.CreatedAt.ToString("dd MMM yyyy, HH:mm")</div>
+                </div>
+                <span style="background:@statusBg;color:@statusColor;border:1px solid @statusColor;padding:0.2rem 0.7rem;font-size:0.6rem;text-transform:uppercase;letter-spacing:0.15em;flex-shrink:0;margin-left:1rem;">@ticket.Status</span>
+            </div>
+
+            <!-- User Message -->
+            <div style="font-size:0.78rem;color:var(--text-secondary);padding:0.8rem 1rem;background:var(--midnight-5);border-left:2px solid var(--gold-border);margin:1rem 0;">
+                @ticket.Message
+            </div>
+
+            <!-- Existing Reply -->
+            @if (!string.IsNullOrEmpty(ticket.AdminReply))
+            {
+                <div style="font-size:0.78rem;color:var(--text-secondary);padding:0.8rem 1rem;background:rgba(201,168,76,0.05);border-left:2px solid var(--gold);margin-bottom:1rem;">
+                    <div style="font-size:0.6rem;color:var(--gold);text-transform:uppercase;letter-spacing:0.18em;margin-bottom:0.3rem;">Your Reply · @ticket.RepliedAt?.ToString("dd MMM yyyy, HH:mm")</div>
+                    @ticket.AdminReply
+                </div>
+            }
+
+            <!-- Reply Form -->
+            @if (ticket.Status != "Closed")
+            {
+                <form asp-controller="Admin" asp-action="ReplyTicket" method="post" class="luxury-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="SupportTicketId" value="@ticket.SupportTicketId" />
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-7">
+                            <label style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.18em;color:var(--text-tertiary);display:block;margin-bottom:0.4rem;">Reply</label>
+                            <textarea name="AdminReply" class="form-control" rows="2"
+                                      placeholder="Write your reply..." maxlength="2000" required
+                                      style="resize:vertical;"></textarea>
+                        </div>
+                        <div class="col-md-3">
+                            <label style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.18em;color:var(--text-tertiary);display:block;margin-bottom:0.4rem;">New Status</label>
+                            <select name="NewStatus" class="form-select">
+                                <option value="InProgress">In Progress</option>
+                                <option value="Closed">Closed</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn-gold w-100">Reply</button>
+                        </div>
+                    </div>
+                </form>
+            }
+        </div>
+    }
+}

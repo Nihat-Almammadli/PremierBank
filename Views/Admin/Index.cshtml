@@ -1,0 +1,116 @@
+@model PremierBank.ViewModels.Admin.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Panel";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <div class="page-subtitle">Administration</div>
+    <h1 class="page-title">Admin Panel</h1>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="luxury-card text-center" style="padding:1.4rem;">
+            <div class="card-label">Total Users</div>
+            <div class="card-value">@Model.TotalUsers</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="luxury-card text-center" style="padding:1.4rem;">
+            <div class="card-label">Active</div>
+            <div class="card-value" style="color:#4abf78;">@Model.ActiveUsers</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="luxury-card text-center" style="padding:1.4rem;">
+            <div class="card-label">Frozen</div>
+            <div class="card-value" style="color:#dc5050;">@Model.FrozenUsers</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="luxury-card text-center" style="padding:1.4rem;">
+            <div class="card-label">Pending Loans</div>
+            <div class="card-value" style="color:var(--gold);">@Model.PendingLoans</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="luxury-card text-center" style="padding:1.4rem;">
+            <div class="card-label">Open Tickets</div>
+            <div class="card-value" style="color:var(--gold);">@Model.OpenTickets</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="luxury-card text-center" style="padding:1.4rem;">
+            <div class="card-label">Total Deposits</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--offwhite);">@Model.TotalDeposits.ToString("N0")</div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <a asp-controller="Admin" asp-action="Users" class="luxury-card d-block text-decoration-none" style="padding:1.4rem;text-align:center;">
+            <i class="bi bi-people" style="font-size:1.8rem;color:var(--gold);display:block;margin-bottom:0.6rem;"></i>
+            <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--text-secondary);">Manage Users</div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a asp-controller="Admin" asp-action="Loans" class="luxury-card d-block text-decoration-none" style="padding:1.4rem;text-align:center;">
+            <i class="bi bi-file-earmark-check" style="font-size:1.8rem;color:var(--gold);display:block;margin-bottom:0.6rem;"></i>
+            <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--text-secondary);">Loan Applications</div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a asp-controller="Admin" asp-action="Tickets" class="luxury-card d-block text-decoration-none" style="padding:1.4rem;text-align:center;">
+            <i class="bi bi-chat-square-text" style="font-size:1.8rem;color:var(--gold);display:block;margin-bottom:0.6rem;"></i>
+            <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--text-secondary);">Support Tickets</div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a asp-controller="Admin" asp-action="AuditLogs" class="luxury-card d-block text-decoration-none" style="padding:1.4rem;text-align:center;">
+            <i class="bi bi-clipboard2-pulse" style="font-size:1.8rem;color:var(--gold);display:block;margin-bottom:0.6rem;"></i>
+            <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--text-secondary);">Audit Logs</div>
+        </a>
+    </div>
+</div>
+
+<!-- Recent Audit Logs -->
+<div class="luxury-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="card-label">Recent Activity</div>
+        <a asp-controller="Admin" asp-action="AuditLogs" class="btn-ghost" style="padding:0.4rem 1rem;font-size:0.65rem;">View All</a>
+    </div>
+    @if (!Model.RecentLogs.Any())
+    {
+        <p style="color:var(--text-tertiary);font-size:0.82rem;">No audit entries yet.</p>
+    }
+    else
+    {
+        <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.78rem;">
+                <thead>
+                    <tr style="border-bottom:1px solid var(--gold-border);">
+                        <th style="padding:0.6rem 0.8rem;text-align:left;color:var(--text-tertiary);font-weight:400;text-transform:uppercase;letter-spacing:0.15em;font-size:0.6rem;">User</th>
+                        <th style="padding:0.6rem 0.8rem;text-align:left;color:var(--text-tertiary);font-weight:400;text-transform:uppercase;letter-spacing:0.15em;font-size:0.6rem;">Action</th>
+                        <th style="padding:0.6rem 0.8rem;text-align:left;color:var(--text-tertiary);font-weight:400;text-transform:uppercase;letter-spacing:0.15em;font-size:0.6rem;">IP</th>
+                        <th style="padding:0.6rem 0.8rem;text-align:right;color:var(--text-tertiary);font-weight:400;text-transform:uppercase;letter-spacing:0.15em;font-size:0.6rem;">Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in Model.RecentLogs)
+                    {
+                        <tr style="border-bottom:1px solid rgba(201,168,76,0.08);transition:background 0.15s;" onmouseover="this.style.background='var(--gold-muted)'" onmouseout="this.style.background=''">
+                            <td style="padding:0.7rem 0.8rem;color:var(--gold-light);">@log.User?.Username</td>
+                            <td style="padding:0.7rem 0.8rem;color:var(--text-secondary);">@log.ActionTaken</td>
+                            <td style="padding:0.7rem 0.8rem;color:var(--text-tertiary);font-size:0.68rem;">@(log.IPAddress ?? "—")</td>
+                            <td style="padding:0.7rem 0.8rem;color:var(--text-tertiary);font-size:0.68rem;text-align:right;">@log.Timestamp.ToString("dd MMM, HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

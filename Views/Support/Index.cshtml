@@ -1,0 +1,77 @@
+@model PremierBank.ViewModels.Support.SupportIndexViewModel
+@{
+    ViewData["Title"] = "Secure Messages";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <div class="page-subtitle">Services</div>
+    <h1 class="page-title">Secure Messages</h1>
+</div>
+
+<div class="row g-4">
+    <!-- New Ticket Form -->
+    <div class="col-lg-5">
+        <div class="luxury-card">
+            <div class="card-label mb-4">New Message</div>
+            <form asp-controller="Support" asp-action="Create" method="post" class="luxury-form">
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label asp-for="NewTicket.Subject">Subject</label>
+                    <input asp-for="NewTicket.Subject" class="form-control" placeholder="How can we help?" maxlength="200" />
+                </div>
+                <div class="form-group">
+                    <label asp-for="NewTicket.Message">Message</label>
+                    <textarea asp-for="NewTicket.Message" class="form-control" rows="5"
+                              placeholder="Describe your enquiry in detail..."
+                              maxlength="2000" style="resize:vertical;"></textarea>
+                    <small style="color:var(--text-tertiary);font-size:0.62rem;display:block;margin-top:0.3rem;">Max 2000 characters. All messages are encrypted in transit.</small>
+                </div>
+                <button type="submit" class="btn-gold w-100">Send Secure Message</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Ticket History -->
+    <div class="col-lg-7">
+        <div class="luxury-card">
+            <div class="card-label mb-4">Message History</div>
+            @if (!Model.Tickets.Any())
+            {
+                <div style="text-align:center;padding:3rem 0;color:var(--text-tertiary);">
+                    <i class="bi bi-envelope" style="font-size:2rem;display:block;margin-bottom:0.8rem;"></i>
+                    <div style="font-size:0.82rem;">No messages yet. Use the form to contact us.</div>
+                </div>
+            }
+            else
+            {
+                <div style="display:flex;flex-direction:column;gap:1rem;">
+                    @foreach (var ticket in Model.Tickets)
+                    {
+                        var statusColor = ticket.Status == "Closed" ? "var(--text-tertiary)" : ticket.Status == "InProgress" ? "var(--gold)" : "#4abf78";
+                        var statusBg = ticket.Status == "Closed" ? "rgba(240,237,232,0.05)" : ticket.Status == "InProgress" ? "rgba(201,168,76,0.1)" : "rgba(74,191,120,0.1)";
+                        <div class="luxury-card" style="padding:1.4rem 1.6rem;background:var(--midnight-4);">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div style="font-size:0.9rem;color:var(--offwhite);font-weight:400;">@ticket.Subject</div>
+                                <span style="background:@statusBg;color:@statusColor;border:1px solid @statusColor;padding:0.15rem 0.6rem;border-radius:1px;font-size:0.58rem;text-transform:uppercase;letter-spacing:0.15em;flex-shrink:0;margin-left:1rem;">@ticket.Status</span>
+                            </div>
+                            <div style="font-size:0.75rem;color:var(--text-secondary);line-height:1.5;margin-bottom:0.5rem;">@ticket.Message</div>
+                            <div style="font-size:0.62rem;color:var(--text-tertiary);">Sent @ticket.CreatedAt.ToString("dd MMM yyyy, HH:mm")</div>
+                            @if (!string.IsNullOrEmpty(ticket.AdminReply))
+                            {
+                                <div style="margin-top:1rem;padding:0.8rem 1rem;background:rgba(201,168,76,0.05);border-left:2px solid var(--gold);border-radius:1px;">
+                                    <div style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.18em;color:var(--gold);margin-bottom:0.3rem;">Premier Bank Response</div>
+                                    <div style="font-size:0.75rem;color:var(--text-secondary);">@ticket.AdminReply</div>
+                                    @if (ticket.RepliedAt.HasValue)
+                                    {
+                                        <div style="font-size:0.6rem;color:var(--text-tertiary);margin-top:0.3rem;">@ticket.RepliedAt.Value.ToString("dd MMM yyyy, HH:mm")</div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

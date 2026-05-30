@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Premier Bank</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/luxury.css" asp-append-version="true" />
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+<div class="app-wrapper">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-name">Premier</span>
+            <span class="brand-tagline">Private Banking</span>
+        </div>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="sidebar-user">
+                <div class="user-greeting">Welcome back</div>
+                <div class="user-name">@User.Identity.Name</div>
+                <div class="user-role">@(User.IsInRole("Admin") ? "Administrator" : "Client")</div>
+            </div>
+        }
+
+        <nav class="sidebar-nav">
+            @await Html.PartialAsync("_Sidebar")
+        </nav>
+
+        <div class="sidebar-footer">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-controller="Auth" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="sidebar-link w-100" style="background:none;border:none;text-align:left;cursor:pointer;">
+                        <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                        Sign Out
+                    </button>
+                </form>
+            }
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        @await Html.PartialAsync("_Notifications")
+        @RenderBody()
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+@RenderSection("Scripts", required: false)
+</body>
+</html>

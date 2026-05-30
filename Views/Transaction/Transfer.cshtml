@@ -1,0 +1,89 @@
+@model PremierBank.ViewModels.Transaction.TransferViewModel
+@{
+    ViewData["Title"] = "Transfer Funds";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <div class="page-subtitle">Transactions</div>
+    <h1 class="page-title">Transfer Funds</h1>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="luxury-card">
+            <form asp-action="Transfer" asp-controller="Transaction" method="post" onsubmit="document.getElementById('txSubmitBtn').disabled = true;" class="luxury-form">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="luxury-alert error mb-3" style="display:@(ViewData.ModelState.ErrorCount > 0 ? "block" : "none")"></div>
+
+                <div class="form-group">
+                    <label asp-for="FromAccountId">From Account</label>
+                    <select asp-for="FromAccountId" class="form-select">
+                        <option value="">— Select source account —</option>
+                        @foreach (var acc in Model.UserAccounts)
+                        {
+                            <option value="@acc.AccountId">@acc.CurrencyType @acc.AccountType — @acc.AccountNumber (@acc.Balance.ToString("N2") @acc.CurrencyType)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="FromAccountId" class="text-danger" style="font-size:0.72rem;"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ToAccountNumber">Recipient Account Number</label>
+                    <input asp-for="ToAccountNumber" class="form-control" placeholder="12-digit account number"
+                           maxlength="12" inputmode="numeric" />
+                    <span asp-validation-for="ToAccountNumber" class="text-danger" style="font-size:0.72rem;"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Amount">Amount</label>
+                    <input asp-for="Amount" class="form-control" type="number" step="0.01" min="0.01" placeholder="0.00" />
+                    <span asp-validation-for="Amount" class="text-danger" style="font-size:0.72rem;"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Description">Description <span style="color:var(--text-tertiary)">(Optional)</span></label>
+                    <input asp-for="Description" class="form-control" placeholder="Payment for..." maxlength="300" />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Pin">Transaction PIN</label>
+                    <input asp-for="Pin" class="form-control" type="password"
+                           placeholder="••••" maxlength="4" inputmode="numeric" pattern="\d{4}"
+                           autocomplete="off" style="letter-spacing:0.4em;font-size:1.2rem;" />
+                    <span asp-validation-for="Pin" class="text-danger" style="font-size:0.72rem;"></span>
+                    <small style="color:var(--text-tertiary);font-size:0.65rem;display:block;margin-top:0.3rem;">
+                        Enter your 4-digit transaction PIN to authorise this transfer.
+                    </small>
+                </div>
+
+                <div class="d-flex gap-3 mt-4">
+                    <button id="txSubmitBtn" type="submit" class="btn-gold">Authorise Transfer</button>
+                    <a asp-controller="Dashboard" asp-action="Index" class="btn-ghost">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="luxury-card" style="background:var(--midnight-4);">
+            <div class="card-label mb-3">Transfer Guidelines</div>
+            <ul style="list-style:none;padding:0;margin:0;font-size:0.78rem;color:var(--text-secondary);display:flex;flex-direction:column;gap:0.8rem;">
+                <li><i class="bi bi-check-circle text-gold me-2"></i>Transfers are processed immediately and cannot be reversed.</li>
+                <li><i class="bi bi-check-circle text-gold me-2"></i>Ensure the recipient account number is exactly 12 digits.</li>
+                <li><i class="bi bi-check-circle text-gold me-2"></i>Your PIN protects every outgoing transfer.</li>
+                <li><i class="bi bi-check-circle text-gold me-2"></i>Each transfer is logged in your journal for your records.</li>
+                <li><i class="bi bi-info-circle text-gold me-2"></i>Cross-currency transfers apply indicative market rates.</li>
+            </ul>
+        </div>
+        <div class="luxury-card mt-3" style="background:var(--midnight-4);">
+            <div class="card-label mb-2">Need to change your PIN?</div>
+            <p style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:1rem;">Visit the Transaction PIN page to update your authorisation PIN at any time.</p>
+            <a asp-controller="Transaction" asp-action="SetPin" class="btn-ghost" style="font-size:0.68rem;">Manage PIN</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

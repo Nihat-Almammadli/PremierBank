@@ -1,0 +1,91 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString()?.ToLower();
+    var action     = ViewContext.RouteData.Values["action"]?.ToString()?.ToLower();
+    bool IsActive(string ctrl, string? act = null) =>
+        controller == ctrl.ToLower() && (act == null || action == act.ToLower());
+}
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <span class="nav-section-label">Overview</span>
+    <a asp-controller="Dashboard" asp-action="Index"
+       class="sidebar-link @(IsActive("Dashboard","Index") ? "active" : "")">
+        <span class="nav-icon"><i class="bi bi-grid-1x2"></i></span>
+        Dashboard
+    </a>
+
+    <span class="nav-section-label">Accounts</span>
+    <a asp-controller="Account" asp-action="Index"
+       class="sidebar-link @(IsActive("Account") ? "active" : "")">
+        <span class="nav-icon"><i class="bi bi-credit-card"></i></span>
+        My Accounts
+    </a>
+    <a asp-controller="Transaction" asp-action="Transfer"
+       class="sidebar-link @(IsActive("Transaction","Transfer") ? "active" : "")">
+        <span class="nav-icon"><i class="bi bi-arrow-left-right"></i></span>
+        Transfer Funds
+    </a>
+    <a asp-controller="Transaction" asp-action="Journal"
+       class="sidebar-link @(IsActive("Transaction","Journal") ? "active" : "")">
+        <span class="nav-icon"><i class="bi bi-journal-text"></i></span>
+        Journal Entries
+    </a>
+    <a asp-controller="Transaction" asp-action="SetPin"
+       class="sidebar-link @(IsActive("Transaction","SetPin") ? "active" : "")">
+        <span class="nav-icon"><i class="bi bi-shield-lock"></i></span>
+        Transaction PIN
+    </a>
+
+    <span class="nav-section-label">Services</span>
+    <a asp-controller="Loan" asp-action="Index"
+       class="sidebar-link @(IsActive("Loan") ? "active" : "")">
+        <span class="nav-icon"><i class="bi bi-bank"></i></span>
+        Loans
+    </a>
+    <a asp-controller="Support" asp-action="Index"
+       class="sidebar-link @(IsActive("Support") ? "active" : "")">
+        <span class="nav-icon"><i class="bi bi-envelope-paper"></i></span>
+        Secure Messages
+    </a>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <span class="nav-section-label">Administration</span>
+        <a asp-controller="Admin" asp-action="Index"
+           class="sidebar-link @(IsActive("Admin","Index") ? "active" : "")">
+            <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+            Admin Panel
+        </a>
+        <a asp-controller="Admin" asp-action="Users"
+           class="sidebar-link @(IsActive("Admin","Users") ? "active" : "")">
+            <span class="nav-icon"><i class="bi bi-people"></i></span>
+            Manage Users
+        </a>
+        <a asp-controller="Admin" asp-action="Loans"
+           class="sidebar-link @(IsActive("Admin","Loans") ? "active" : "")">
+            <span class="nav-icon"><i class="bi bi-file-earmark-check"></i></span>
+            Loan Applications
+        </a>
+        <a asp-controller="Admin" asp-action="Tickets"
+           class="sidebar-link @(IsActive("Admin","Tickets") ? "active" : "")">
+            <span class="nav-icon"><i class="bi bi-chat-square-text"></i></span>
+            Support Tickets
+        </a>
+        <a asp-controller="Admin" asp-action="AuditLogs"
+           class="sidebar-link @(IsActive("Admin","AuditLogs") ? "active" : "")">
+            <span class="nav-icon"><i class="bi bi-clipboard2-pulse"></i></span>
+            Audit Logs
+        </a>
+    }
+}
+else
+{
+    <a asp-controller="Auth" asp-action="Login" class="sidebar-link">
+        <span class="nav-icon"><i class="bi bi-box-arrow-in-right"></i></span>
+        Sign In
+    </a>
+    <a asp-controller="Auth" asp-action="Register" class="sidebar-link">
+        <span class="nav-icon"><i class="bi bi-person-plus"></i></span>
+        Open Account
+    </a>
+}

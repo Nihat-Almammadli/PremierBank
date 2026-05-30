@@ -1,0 +1,123 @@
+@model PremierBank.ViewModels.Dashboard.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <div class="page-subtitle">Overview</div>
+    <h1 class="page-title">Good day, @Model.Username</h1>
+</div>
+
+<!-- Balance Hero -->
+<div class="balance-hero">
+    <div class="hero-label">Total Portfolio Value</div>
+    <div class="hero-amount">
+        <span class="hero-currency">AZN</span>@Model.TotalBalanceAzn.ToString("N2")
+    </div>
+    <div class="hero-note">Approximate total · Converted at indicative rates</div>
+</div>
+
+<!-- Currency Breakdown -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="currency-chip">
+            <div class="cc-label">Azerbaijani Manat</div>
+            <div class="cc-amount">@Model.BalanceAzn.ToString("N2")</div>
+            <div class="cc-currency">AZN</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="currency-chip">
+            <div class="cc-label">US Dollar</div>
+            <div class="cc-amount">@Model.BalanceUsd.ToString("N2")</div>
+            <div class="cc-currency">USD</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="currency-chip">
+            <div class="cc-label">Euro</div>
+            <div class="cc-amount">@Model.BalanceEur.ToString("N2")</div>
+            <div class="cc-currency">EUR</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Accounts -->
+    <div class="col-lg-7">
+        <div class="luxury-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="card-label">My Accounts</div>
+                <a asp-controller="Account" asp-action="Index" class="btn-ghost" style="padding:0.4rem 1rem;font-size:0.65rem;">View All</a>
+            </div>
+            @if (!Model.Accounts.Any())
+            {
+                <p style="color:var(--text-tertiary);font-size:0.82rem;">No accounts yet.</p>
+            }
+            else
+            {
+                <div class="row g-2">
+                    @foreach (var acc in Model.Accounts)
+                    {
+                        <div class="col-sm-6">
+                            <a asp-controller="Account" asp-action="Detail" asp-route-slug="@acc.Slug" class="account-card d-block text-decoration-none">
+                                <div class="ac-currency-badge">@acc.CurrencyType</div>
+                                <div class="ac-number">@acc.AccountNumber.Substring(0, 4) **** **** @acc.AccountNumber.Substring(acc.AccountNumber.Length - 4)</div>
+                                <div class="ac-balance">@acc.Balance.ToString("N2")</div>
+                                <div class="ac-type">@acc.AccountType</div>
+                            </a>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="col-lg-5">
+        <div class="luxury-card" style="height:100%;">
+            <div class="card-label mb-3">Currency Distribution</div>
+            <canvas id="currencyChart" style="max-height:240px;"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Transactions -->
+<div class="luxury-card mt-4">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="card-label">Recent Journal Entries</div>
+        <a asp-controller="Transaction" asp-action="Journal" class="btn-ghost" style="padding:0.4rem 1rem;font-size:0.65rem;">Full Journal</a>
+    </div>
+    @if (!Model.RecentTransactions.Any())
+    {
+        <p style="color:var(--text-tertiary);font-size:0.82rem;">No transactions recorded yet.</p>
+    }
+    else
+    {
+        <ul class="journal-list">
+            @foreach (var tx in Model.RecentTransactions)
+            {
+                var typeClass = tx.Type == "Deposit" ? "deposit" : tx.Type == "Withdrawal" ? "withdrawal" : "transfer";
+                var icon = tx.Type == "Deposit" ? "bi-arrow-down-left" : tx.Type == "Withdrawal" ? "bi-arrow-up-right" : "bi-arrow-left-right";
+                var amtClass = tx.Type == "Deposit" ? "credit" : tx.Type == "Withdrawal" ? "debit" : "neutral";
+                var amtPrefix = tx.Type == "Deposit" ? "+" : tx.Type == "Withdrawal" ? "−" : "±";
+                <li class="journal-entry">
+                    <div class="je-type-indicator @typeClass">
+                        <i class="bi @icon"></i>
+                    </div>
+                    <div class="je-body">
+                        <div class="je-description">@(tx.Description ?? tx.Type)</div>
+                        <div class="je-meta">@tx.Account.CurrencyType · @tx.Timestamp.ToString("dd MMM yyyy, HH:mm")</div>
+                    </div>
+                    <div class="je-amount @amtClass">@amtPrefix @tx.Amount.ToString("N2")</div>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <script src="~/js/dashboard-chart.js"></script>
+}

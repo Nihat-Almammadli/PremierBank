@@ -1,0 +1,63 @@
+@model List<PremierBank.Models.Account>
+@{
+    ViewData["Title"] = "My Accounts";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var currencies = new[] { "AZN", "USD", "EUR" };
+    var currencyNames = new Dictionary<string, string>
+    {
+        ["AZN"] = "Azerbaijani Manat",
+        ["USD"] = "US Dollar",
+        ["EUR"] = "Euro"
+    };
+}
+
+<div class="page-header">
+    <div class="page-subtitle">Accounts</div>
+    <h1 class="page-title">My Accounts</h1>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="luxury-card text-center" style="padding:4rem;">
+        <i class="bi bi-credit-card" style="font-size:2.5rem;color:var(--gold-border);display:block;margin-bottom:1rem;"></i>
+        <div style="color:var(--text-secondary);font-size:0.9rem;">No accounts found.</div>
+        <p style="color:var(--text-tertiary);font-size:0.78rem;margin-top:0.5rem;">Please contact support to open an account.</p>
+    </div>
+}
+else
+{
+    @foreach (var currency in currencies)
+    {
+        var accs = Model.Where(a => a.CurrencyType == currency).ToList();
+        if (accs.Any())
+        {
+            <div class="mb-2" style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.22em;color:var(--text-tertiary);">@currencyNames[currency]</div>
+            <div class="row g-3 mb-4">
+                @foreach (var acc in accs)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <a asp-controller="Account" asp-action="Detail" asp-route-slug="@acc.Slug" class="account-card">
+                            <div class="ac-currency-badge">@acc.CurrencyType</div>
+                            <div class="ac-number">@acc.AccountNumber.Substring(0, 4) **** **** @acc.AccountNumber.Substring(acc.AccountNumber.Length - 4)</div>
+                            <div class="ac-balance">@acc.Balance.ToString("N2")</div>
+                            <div class="ac-type">@acc.AccountType &middot; Opened @acc.CreatedAt.ToString("MMM yyyy")</div>
+                            <div style="margin-top:1.2rem;font-size:0.65rem;color:var(--gold);text-transform:uppercase;letter-spacing:0.15em;">
+                                View details <i class="bi bi-arrow-right ms-1"></i>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+    }
+
+    <div class="luxury-card mt-2" style="background:var(--midnight-4);">
+        <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-shield-check" style="color:var(--gold);font-size:1.2rem;"></i>
+            <div>
+                <div style="font-size:0.78rem;color:var(--offwhite);">All accounts are covered by Premier Bank&#39;s depositor protection scheme.</div>
+                <div style="font-size:0.65rem;color:var(--text-tertiary);margin-top:0.15rem;">For new account requests, contact your relationship manager or send a secure message.</div>
+            </div>
+        </div>
+    </div>
+}

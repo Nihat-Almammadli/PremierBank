@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = "Transaction PIN";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <div class="page-subtitle">Security</div>
+    <h1 class="page-title">Transaction PIN</h1>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="luxury-card">
+            <div class="card-label mb-4">Set or Update PIN</div>
+            <form asp-action="SetPin" asp-controller="Transaction" method="post" class="luxury-form">
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label for="pin">New 4-Digit PIN</label>
+                    <input type="password" id="pin" name="pin" class="form-control"
+                           placeholder="••••" maxlength="4" inputmode="numeric" pattern="\d{4}"
+                           autocomplete="new-password" style="letter-spacing:0.4em;font-size:1.2rem;" required />
+                </div>
+                <div class="form-group">
+                    <label for="confirmPin">Confirm PIN</label>
+                    <input type="password" id="confirmPin" name="confirmPin" class="form-control"
+                           placeholder="••••" maxlength="4" inputmode="numeric" pattern="\d{4}"
+                           autocomplete="new-password" style="letter-spacing:0.4em;font-size:1.2rem;" required />
+                </div>
+                <button type="submit" class="btn-gold mt-2">Update PIN</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="luxury-card" style="background:var(--midnight-4);">
+            <div class="card-label mb-3">PIN Security Policy</div>
+            <ul style="list-style:none;padding:0;margin:0;font-size:0.78rem;color:var(--text-secondary);display:flex;flex-direction:column;gap:0.8rem;">
+                <li><i class="bi bi-shield-lock text-gold me-2"></i>Your PIN is encrypted using AES-256 and never stored in plaintext.</li>
+                <li><i class="bi bi-shield-lock text-gold me-2"></i>PINs must be exactly 4 digits (numbers only).</li>
+                <li><i class="bi bi-shield-lock text-gold me-2"></i>Never share your PIN with anyone, including bank staff.</li>
+                <li><i class="bi bi-shield-lock text-gold me-2"></i>Change your PIN immediately if you suspect it has been compromised.</li>
+                <li><i class="bi bi-info-circle text-gold me-2"></i>All PIN changes are recorded in the audit log.</li>
+            </ul>
+        </div>
+    </div>
+</div>
